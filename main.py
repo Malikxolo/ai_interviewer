@@ -172,68 +172,15 @@ def get_submit_interview_review_tool_schema() -> dict:
     }
 
 
+from fastapi.responses import FileResponse
+
 @app.get("/", response_class=HTMLResponse)
 async def root():
     """
-    Serve the main application page.
-    Phase 1: Placeholder - Phase 5 will implement the full UI.
+    Serve the main application page from static files.
+    Phase 4: Now serves the full audio capture UI.
     """
-    return """
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Interview Reviewer</title>
-        <style>
-            body {
-                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-                max-width: 800px;
-                margin: 0 auto;
-                padding: 40px 20px;
-                line-height: 1.6;
-                color: #333;
-            }
-            h1 {
-                color: #2563eb;
-            }
-            .status {
-                background: #f0fdf4;
-                border: 1px solid #86efac;
-                padding: 15px;
-                border-radius: 8px;
-                margin: 20px 0;
-            }
-            code {
-                background: #f3f4f6;
-                padding: 2px 6px;
-                border-radius: 4px;
-                font-family: 'Monaco', 'Menlo', monospace;
-            }
-        </style>
-    </head>
-    <body>
-        <h1>🎯 Interview Reviewer</h1>
-        <p>AI-powered voice interview platform with resume-based questioning.</p>
-        
-        <div class="status">
-            <strong>✅ Phase 1 Complete:</strong> Backend Foundation is running!<br>
-            <strong>✅ Phase 2 Complete:</strong> Azure WebSocket Proxy is running!<br>
-            <strong>✅ Phase 3 Complete:</strong> Interview Configuration is running!
-        </div>
-        
-        <h2>API Endpoints Available:</h2>
-        <ul>
-            <li><code>POST /upload_resume</code> - Upload a PDF resume</li>
-            <li><code>WS /ws/interview/{session_id}</code> - WebSocket for real-time interview with AI configuration</li>
-            <li><code>GET /health</code> - Health check</li>
-            <li><code>GET /</code> - This page</li>
-        </ul>
-        
-        <p><em>Interview is now fully configured with resume-based questioning and review submission. Audio capture and UI coming in Phases 4-5.</em></p>
-    </body>
-    </html>
-    """
+    return FileResponse("static/index.html")
 
 
 @app.get("/health")
