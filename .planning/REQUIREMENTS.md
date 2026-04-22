@@ -9,18 +9,18 @@
 
 ### Resume Upload
 
-- [ ] **UPLOAD-01**: User can upload PDF resume via `/upload_resume` endpoint
-- [ ] **UPLOAD-02**: System extracts text from PDF using PyPDF2 or pdfplumber
-- [ ] **UPLOAD-03**: System generates unique session_id associated with resume text
-- [ ] **UPLOAD-04**: Endpoint returns session_id and resume text preview
+- [x] **UPLOAD-01**: User can upload PDF resume via `/upload_resume` endpoint
+- [x] **UPLOAD-02**: System extracts text from PDF using PyPDF2 or pdfplumber
+- [x] **UPLOAD-03**: System generates unique session_id associated with resume text
+- [x] **UPLOAD-04**: Endpoint returns session_id and resume text preview
 
 ### WebSocket Connection
 
-- [ ] **WS-01**: Backend exposes WebSocket endpoint at `/ws/interview/{session_id}`
+- [x] **WS-01**: Backend exposes WebSocket endpoint at `/ws/interview/{session_id}`
 - [ ] **WS-02**: Frontend connects to WebSocket when interview starts
-- [ ] **WS-03**: Backend establishes separate WebSocket connection to Azure OpenAI Realtime API
-- [ ] **WS-04**: Backend handles authentication with Azure (endpoint, API key, deployment)
-- [ ] **WS-05**: Backend forwards events bidirectionally between browser and Azure
+- [x] **WS-03**: Backend establishes separate WebSocket connection to Azure OpenAI Realtime API
+- [x] **WS-04**: Backend handles authentication with Azure (endpoint, API key, deployment)
+- [x] **WS-05**: Backend forwards events bidirectionally between browser and Azure
 
 ### Session Configuration
 
@@ -40,8 +40,8 @@
 - [ ] **AUDIO-01**: Frontend captures microphone audio using getUserMedia
 - [ ] **AUDIO-02**: Audio is encoded to PCM 16kHz mono format
 - [ ] **AUDIO-03**: Frontend sends base64-encoded audio chunks to backend
-- [ ] **AUDIO-04**: Backend forwards audio as `input_audio_buffer.append` events to Azure
-- [ ] **AUDIO-05**: Backend receives `response.audio.delta` events from Azure
+- [x] **AUDIO-04**: Backend forwards audio as `input_audio_buffer.append` events to Azure
+- [x] **AUDIO-05**: Backend receives `response.audio.delta` events from Azure
 - [ ] **AUDIO-06**: Backend forwards audio deltas to frontend
 - [ ] **AUDIO-07**: Frontend decodes base64 and plays audio through Web Audio API
 - [ ] **AUDIO-08**: Frontend maintains audio playback queue
@@ -49,9 +49,9 @@
 ### Tool Calling
 
 - [ ] **TOOL-01**: Azure model calls `submit_interview_review` after verbal farewell
-- [ ] **TOOL-02**: Backend receives `response.function_call_arguments.done` event
-- [ ] **TOOL-03**: Backend parses JSON arguments from tool call
-- [ ] **TOOL-04**: Backend stores review data in session (technical_score, communication_score, fumbled_or_stuttered, areas_of_improvement, detailed_review)
+- [x] **TOOL-02**: Backend receives `response.function_call_arguments.done` event
+- [x] **TOOL-03**: Backend parses JSON arguments from tool call
+- [x] **TOOL-04**: Backend stores review data in session (technical_score, communication_score, fumbled_or_stuttered, areas_of_improvement, detailed_review)
 - [ ] **TOOL-05**: Backend sends `{"type": "interview_complete", "data": <review_json>}` to frontend
 
 ### Frontend UI
@@ -71,10 +71,10 @@
 
 ### Environment & Deployment
 
-- [ ] **ENV-01**: Backend reads Azure credentials from .env file
-- [ ] **ENV-02**: Required variables: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY, AZURE_OPENAI_DEPLOYMENT
-- [ ] **ENV-03**: Backend serves static frontend files
-- [ ] **ENV-04**: Application runs locally with `uvicorn main:app --reload`
+- [x] **ENV-01**: Backend reads Azure credentials from .env file
+- [x] **ENV-02**: Required variables: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY, AZURE_OPENAI_DEPLOYMENT
+- [x] **ENV-03**: Backend serves static frontend files
+- [x] **ENV-04**: Application runs locally with `uvicorn main:app --reload`
 
 ---
 
@@ -113,15 +113,15 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| UPLOAD-01 | Phase 1 | Pending |
-| UPLOAD-02 | Phase 1 | Pending |
-| UPLOAD-03 | Phase 1 | Pending |
-| UPLOAD-04 | Phase 1 | Pending |
-| WS-01 | Phase 2 | Pending |
+| UPLOAD-01 | Phase 1 | Complete |
+| UPLOAD-02 | Phase 1 | Complete |
+| UPLOAD-03 | Phase 1 | Complete |
+| UPLOAD-04 | Phase 1 | Complete |
+| WS-01 | Phase 2 | Complete |
 | WS-02 | Phase 5 | Pending |
-| WS-03 | Phase 2 | Pending |
-| WS-04 | Phase 2 | Pending |
-| WS-05 | Phase 2 | Pending |
+| WS-03 | Phase 2 | Complete |
+| WS-04 | Phase 2 | Complete |
+| WS-05 | Phase 2 | Complete |
 | SESSION-01 | Phase 3 | Pending |
 | SESSION-02 | Phase 3 | Pending |
 | SESSION-03 | Phase 3 | Pending |
@@ -135,15 +135,15 @@
 | AUDIO-01 | Phase 4 | Pending |
 | AUDIO-02 | Phase 4 | Pending |
 | AUDIO-03 | Phase 5 | Pending |
-| AUDIO-04 | Phase 2 | Pending |
-| AUDIO-05 | Phase 2 | Pending |
+| AUDIO-04 | Phase 2 | Complete |
+| AUDIO-05 | Phase 2 | Complete |
 | AUDIO-06 | Phase 5 | Pending |
 | AUDIO-07 | Phase 5 | Pending |
 | AUDIO-08 | Phase 5 | Pending |
 | TOOL-01 | Phase 3 | Pending |
-| TOOL-02 | Phase 2 | Pending |
-| TOOL-03 | Phase 2 | Pending |
-| TOOL-04 | Phase 2 | Pending |
+| TOOL-02 | Phase 2 | Complete |
+| TOOL-03 | Phase 2 | Complete |
+| TOOL-04 | Phase 2 | Complete |
 | TOOL-05 | Phase 5 | Pending |
 | UI-01 | Phase 5 | Pending |
 | UI-02 | Phase 5 | Pending |
@@ -157,10 +157,10 @@
 | UI-10 | Phase 5 | Pending |
 | UI-11 | Phase 5 | Pending |
 | UI-12 | Phase 5 | Pending |
-| ENV-01 | Phase 1 | Pending |
-| ENV-02 | Phase 1 | Pending |
-| ENV-03 | Phase 1 | Pending |
-| ENV-04 | Phase 1 | Pending |
+| ENV-01 | Phase 1 | Complete |
+| ENV-02 | Phase 1 | Complete |
+| ENV-03 | Phase 1 | Complete |
+| ENV-04 | Phase 1 | Complete |
 
 **Coverage:**
 - v1 requirements: 39 total
@@ -170,4 +170,4 @@
 ---
 
 *Requirements defined: 2025-04-22*  
-*Last updated: 2025-04-22 after initial definition*
+*Last updated: 2025-04-22 after Phase 2 completion*

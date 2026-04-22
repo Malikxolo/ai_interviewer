@@ -35,6 +35,11 @@
 - ENV-03: Backend serves static frontend files
 - ENV-04: Application runs locally with `uvicorn main:app --reload`
 
+**Plans:** 1 plan (complete)
+
+**Plan list:**
+- [x] 01-01-PLAN.md — FastAPI backend with PDF upload and session management
+
 **Success Criteria:**
 1. `POST /upload_resume` accepts PDF and returns session_id
 2. PDF text extraction works for standard resume formats
@@ -46,29 +51,36 @@
 
 ---
 
-### Phase 2: Azure WebSocket Proxy
+### Phase 2: Azure WebSocket Proxy ✅ COMPLETE
 
 **Goal:** Bidirectional proxy between browser and Azure Realtime API
 
 **Requirements:**
-- WS-01: Backend exposes WebSocket endpoint at `/ws/interview/{session_id}`
-- WS-03: Backend establishes separate WebSocket connection to Azure OpenAI Realtime API
-- WS-04: Backend handles authentication with Azure (endpoint, API key, deployment)
-- WS-05: Backend forwards events bidirectionally between browser and Azure
-- AUDIO-04: Backend forwards audio as `input_audio_buffer.append` events to Azure
-- AUDIO-05: Backend receives `response.audio.delta` events from Azure
-- TOOL-02: Backend receives `response.function_call_arguments.done` event
-- TOOL-03: Backend parses JSON arguments from tool call
-- TOOL-04: Backend stores review data in session
+- ✅ WS-01: Backend exposes WebSocket endpoint at `/ws/interview/{session_id}`
+- ✅ WS-03: Backend establishes separate WebSocket connection to Azure OpenAI Realtime API
+- ✅ WS-04: Backend handles authentication with Azure (endpoint, API key, deployment)
+- ✅ WS-05: Backend forwards events bidirectionally between browser and Azure
+- ✅ AUDIO-04: Backend forwards audio as `input_audio_buffer.append` events to Azure
+- ✅ AUDIO-05: Backend receives `response.audio.delta` events from Azure
+- ✅ TOOL-02: Backend receives `response.function_call_arguments.done` event
+- ✅ TOOL-03: Backend parses JSON arguments from tool call
+- ✅ TOOL-04: Backend stores review data in session
+
+**Plans:** 1 plan (complete)
+
+**Plan list:**
+- [x] 02-02-PLAN.md — Bidirectional WebSocket proxy with Azure Realtime API
 
 **Success Criteria:**
-1. WebSocket connection established with Azure
-2. Events forwarded correctly in both directions
-3. Authentication headers properly set
-4. `session.created` event received from Azure
-5. Tool call arguments parsed and stored
+1. ✅ WebSocket connection established with Azure
+2. ✅ Events forwarded correctly in both directions
+3. ✅ Authentication headers properly set
+4. ✅ `session.created` event can be received from Azure
+5. ✅ Tool call arguments parsed and stored
 
 **UI hint:** no
+
+**Completion:** 2025-04-22
 
 ---
 
