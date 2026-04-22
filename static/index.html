@@ -143,15 +143,25 @@
             border: 1px solid #e2e8f0;
         }
 
-        /* Interview section */
-        .interview-section {
+        /* Screen management */
+        .screen {
             display: none;
-            text-align: center;
-            padding: 40px 0;
         }
 
-        .interview-section.show {
+        .screen.active {
             display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Interview section */
+        .interview-section {
+            text-align: center;
+            padding: 40px 0;
         }
 
         .interview-status {
@@ -167,6 +177,15 @@
             border-radius: 50%;
             margin-right: 8px;
             background: #48bb78;
+        }
+
+        .status-indicator.speaking {
+            background: #667eea;
+            animation: pulse-glow 1.5s ease-in-out infinite;
+        }
+
+        .status-indicator.listening {
+            background: #48bb78;
             animation: pulse 2s infinite;
         }
 
@@ -175,24 +194,198 @@
             50% { opacity: 0.5; }
         }
 
-        .audio-visualizer {
-            width: 100%;
-            height: 100px;
-            background: #1a202c;
-            border-radius: 8px;
-            margin: 20px 0;
+        @keyframes pulse-glow {
+            0%, 100% { 
+                opacity: 1;
+                box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7);
+            }
+            50% { 
+                opacity: 0.8;
+                box-shadow: 0 0 0 10px rgba(102, 126, 234, 0);
+            }
+        }
+
+        .mic-container {
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .mic-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
+            margin: 0 auto;
+            font-size: 2.5rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .mic-icon.pulsing {
+            animation: mic-pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes mic-pulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            }
+            50% { 
+                transform: scale(1.1);
+                box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+            }
+        }
+
+        .status-text {
+            margin-top: 20px;
+            font-size: 1.3rem;
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .status-text.speaking {
+            color: #667eea;
+        }
+
+        .status-text.listening {
             color: #48bb78;
-            font-family: monospace;
         }
 
         .turn-counter {
-            font-size: 1.5rem;
-            color: #667eea;
+            font-size: 1rem;
+            color: #718096;
+            margin-top: 10px;
+        }
+
+        .connection-status {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-top: 30px;
+            padding: 10px 20px;
+            background: #f7fafc;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .connection-status.connected {
+            color: #38a169;
+            background: #f0fff4;
+        }
+
+        /* Scorecard section */
+        .scorecard-section {
+            text-align: center;
+        }
+
+        .scorecard-header {
+            margin-bottom: 30px;
+        }
+
+        .scorecard-header h2 {
+            color: #2d3748;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .completion-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #c6f6d5;
+            color: #22543d;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .scores-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .score-card {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .score-card h3 {
+            color: #4a5568;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .score-value {
+            font-size: 3rem;
             font-weight: bold;
-            margin: 20px 0;
+            color: #667eea;
+            line-height: 1;
+        }
+
+        .score-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .fumbled-badge {
+            grid-column: 1 / -1;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .fumbled-badge.yes {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .fumbled-badge.no {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .feedback-section {
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .feedback-section h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .feedback-content {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 12px;
+            color: #4a5568;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        /* Responsive scorecard */
+        @media (max-width: 600px) {
+            .scores-container {
+                grid-template-columns: 1fr;
+            }
         }
 
         /* Modal styles */
@@ -324,41 +517,82 @@
         <h1>🎯 Interview Reviewer</h1>
         <p class="subtitle">AI-powered voice interview with personalized feedback</p>
 
-        <!-- Upload Section -->
-        <div class="upload-section" id="uploadSection">
-            <div class="upload-icon">📄</div>
-            <p class="upload-text">Upload your resume (PDF) to begin the interview</p>
-            <input type="file" id="fileInput" class="file-input" accept=".pdf" />
-            <button class="btn" id="uploadBtn">
-                <span class="spinner" id="uploadSpinner"></span>
-                Choose PDF File
-            </button>
-            <div class="error-message" id="uploadError"></div>
+        <!-- Screen 1: Upload -->
+        <div id="screen-upload" class="screen active">
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-icon">📄</div>
+                <p class="upload-text">Upload your resume (PDF) to begin the interview</p>
+                <input type="file" id="fileInput" class="file-input" accept=".pdf" />
+                <button class="btn" id="uploadBtn">
+                    <span class="spinner" id="uploadSpinner"></span>
+                    Choose PDF File
+                </button>
+                <div class="error-message" id="uploadError"></div>
+            </div>
+
+            <!-- Resume Preview -->
+            <div class="resume-preview" id="resumePreview">
+                <h3>Resume Uploaded ✓</h3>
+                <div class="resume-text" id="resumeText"></div>
+                <button class="btn" id="startInterviewBtn" style="margin-top: 20px;">
+                    <span class="spinner" id="startSpinner"></span>
+                    Start Interview
+                </button>
+            </div>
         </div>
 
-        <!-- Resume Preview -->
-        <div class="resume-preview" id="resumePreview">
-            <h3>Resume Uploaded ✓</h3>
-            <div class="resume-text" id="resumeText"></div>
-            <button class="btn" id="startInterviewBtn" style="margin-top: 20px;">
-                <span class="spinner" id="startSpinner"></span>
-                Start Interview
-            </button>
-        </div>
-
-        <!-- Interview Section -->
-        <div class="interview-section" id="interviewSection">
-            <div class="interview-status">
-                <span class="status-indicator"></span>
-                Interview in progress...
+        <!-- Screen 2: Interview -->
+        <div id="screen-interview" class="screen interview-section">
+            <div class="mic-container">
+                <div class="mic-icon" id="micIcon">🎤</div>
+                <div class="status-text" id="statusText">Connecting...</div>
+                <div class="turn-counter" id="turnCounter">Preparing interview...</div>
             </div>
-            <div class="turn-counter" id="turnCounter">Turn 1 / 8</div>
-            <div class="audio-visualizer" id="audioVisualizer">
-                🎤 Audio capture active
-            </div>
-            <div id="interviewStatus"></div>
-            <button class="btn btn-secondary" id="endInterviewBtn" style="margin-top: 20px;">
+            <div class="connection-status" id="connectionStatus">Establishing connection...</div>
+            <button class="btn btn-secondary" id="endInterviewBtn" style="margin-top: 30px;">
                 End Interview
+            </button>
+        </div>
+
+        <!-- Screen 3: Scorecard -->
+        <div id="screen-scorecard" class="screen scorecard-section">
+            <div class="scorecard-header">
+                <h2>Interview Complete</h2>
+                <div class="completion-badge">✓ Review Submitted</div>
+            </div>
+
+            <div class="scores-container">
+                <div class="score-card">
+                    <h3>Technical Score</h3>
+                    <div class="score-value" id="techScore">--</div>
+                    <div class="score-bar">
+                        <div class="score-bar-fill" id="techScoreBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="score-card">
+                    <h3>Communication Score</h3>
+                    <div class="score-value" id="commScore">--</div>
+                    <div class="score-bar">
+                        <div class="score-bar-fill" id="commScoreBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="fumbled-badge" id="fumbledBadge">
+                    Speech Pattern: <span id="fumbledText">--</span>
+                </div>
+            </div>
+
+            <div class="feedback-section">
+                <h3>Areas of Improvement</h3>
+                <div class="feedback-content" id="areasImprovement">--</div>
+            </div>
+
+            <div class="feedback-section">
+                <h3>Detailed Review</h3>
+                <div class="feedback-content" id="detailedReview">--</div>
+            </div>
+
+            <button class="btn" id="newInterviewBtn" style="margin-top: 20px;">
+                Start New Interview
             </button>
         </div>
     </div>
@@ -397,10 +631,6 @@
          * 
          * Manages microphone access, AudioWorklet processing, and audio chunk generation.
          * Converts audio to PCM 16kHz mono format for Azure Realtime API.
-         * 
-         * Requirements Coverage:
-         *   - AUDIO-01: Frontend captures microphone audio using getUserMedia
-         *   - AUDIO-02: Audio is encoded to PCM 16kHz mono format
          */
         class AudioCapture {
             constructor() {
@@ -414,56 +644,41 @@
                 this.chunkHandler = null;
             }
 
-            /**
-             * Initialize audio capture
-             * Requests microphone permission and sets up AudioWorklet
-             * @returns {Promise<boolean>} - Success status
-             */
             async initialize() {
                 try {
-                    // Step 1: Request microphone permission
                     console.log('[AudioCapture] Requesting microphone permission...');
                     this.stream = await navigator.mediaDevices.getUserMedia({ 
                         audio: {
                             echoCancellation: true,
                             noiseSuppression: true,
                             autoGainControl: true,
-                            sampleRate: 16000  // Request 16kHz if supported
+                            sampleRate: 16000
                         } 
                     });
                     console.log('[AudioCapture] Microphone access granted');
 
-                    // Step 2: Create AudioContext at target sample rate (16kHz)
-                    // Note: Some browsers may not support sampleRate option, so we'll handle resampling in worklet
                     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                     try {
                         this.audioContext = new AudioContextClass({ sampleRate: 16000 });
                     } catch (e) {
-                        // Fallback: create at default rate, worklet will resample
                         console.log('[AudioCapture] 16kHz not supported, using default rate with resampling');
                         this.audioContext = new AudioContextClass();
                     }
                     
                     console.log(`[AudioCapture] AudioContext created: ${this.audioContext.sampleRate}Hz`);
 
-                    // Step 3: Load AudioWorklet module
                     await this.audioContext.audioWorklet.addModule('/static/audio-processor.js');
                     console.log('[AudioCapture] AudioWorklet module loaded');
 
-                    // Step 4: Create worklet node
                     this.workletNode = new AudioWorkletNode(this.audioContext, 'audio-processor');
                     
-                    // Step 5: Set up message handler for audio chunks
                     this.workletNode.port.onmessage = (event) => {
                         if (event.data.type === 'audio-chunk') {
                             this.handleAudioChunk(event.data);
                         }
                     };
 
-                    // Step 6: Create media stream source
                     this.sourceNode = this.audioContext.createMediaStreamSource(this.stream);
-                    
-                    // Step 7: Connect source to worklet (don't connect worklet to destination to avoid feedback)
                     this.sourceNode.connect(this.workletNode);
                     
                     console.log('[AudioCapture] Audio pipeline connected');
@@ -475,35 +690,23 @@
                 }
             }
 
-            /**
-             * Handle incoming audio chunk from worklet
-             * @param {Object} chunkData - Chunk data from worklet
-             */
             handleAudioChunk(chunkData) {
                 this.chunkCount++;
-                
-                // Store chunk for potential debugging
                 this.audioChunks.push({
                     data: chunkData.data,
                     timestamp: chunkData.timestamp,
                     samples: chunkData.samples
                 });
 
-                // Log every 10th chunk to avoid console spam
                 if (this.chunkCount % 10 === 0) {
-                    console.log(`[AudioCapture] Chunk #${this.chunkCount}: ${chunkData.data.length} bytes (base64), ${chunkData.samples} samples`);
+                    console.log(`[AudioCapture] Chunk #${this.chunkCount}: ${chunkData.data.length} bytes`);
                 }
 
-                // Call external handler if set (for WebSocket integration in Phase 5)
                 if (this.chunkHandler) {
                     this.chunkHandler(chunkData.data, chunkData.timestamp);
                 }
             }
 
-            /**
-             * Start audio capture
-             * Resumes AudioContext if suspended
-             */
             async start() {
                 if (!this.audioContext) {
                     throw new Error('AudioCapture not initialized. Call initialize() first.');
@@ -516,18 +719,12 @@
                 this.isCapturing = true;
                 this.chunkCount = 0;
                 this.audioChunks = [];
-                
                 console.log('[AudioCapture] Capture started');
             }
 
-            /**
-             * Stop audio capture
-             * Closes AudioContext and releases resources
-             */
             stop() {
                 this.isCapturing = false;
 
-                // Disconnect nodes
                 if (this.sourceNode) {
                     this.sourceNode.disconnect();
                     this.sourceNode = null;
@@ -538,13 +735,11 @@
                     this.workletNode = null;
                 }
 
-                // Stop all tracks in the stream
                 if (this.stream) {
                     this.stream.getTracks().forEach(track => track.stop());
                     this.stream = null;
                 }
 
-                // Close audio context
                 if (this.audioContext) {
                     this.audioContext.close();
                     this.audioContext = null;
@@ -553,40 +748,383 @@
                 console.log('[AudioCapture] Capture stopped');
             }
 
-            /**
-             * Set handler for audio chunks
-             * @param {Function} handler - Callback function(chunkData, timestamp)
-             */
             setChunkHandler(handler) {
                 this.chunkHandler = handler;
             }
 
-            /**
-             * Get captured chunks (for debugging)
-             * @returns {Array} - Array of captured chunks
-             */
-            getChunks() {
-                return this.audioChunks;
-            }
-
-            /**
-             * Get chunk count
-             * @returns {number} - Number of chunks captured
-             */
             getChunkCount() {
                 return this.chunkCount;
             }
         }
 
-        // Global audio capture instance
-        let audioCapture = null;
+        /**
+         * AudioPlayer Class
+         * Phase 5: Audio Playback Implementation
+         * 
+         * Manages queue-based PCM audio playback from Azure Realtime API.
+         * Decodes base64 PCM16 to Float32 and plays via Web Audio API.
+         */
+        class AudioPlayer {
+            constructor() {
+                this.audioContext = null;
+                this.queue = [];
+                this.isPlaying = false;
+                this.targetBufferSize = 5; // 5 chunks = 500ms buffer
+            }
+
+            async initialize() {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                this.audioContext = new AudioContextClass({ sampleRate: 16000 });
+                console.log('[AudioPlayer] Initialized with sample rate: 16000Hz');
+            }
+
+            addChunk(base64Data) {
+                // Decode base64 to binary
+                const binaryString = atob(base64Data);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+
+                // Convert to Int16Array (PCM16)
+                const int16Array = new Int16Array(bytes.buffer);
+                
+                // Convert Int16 to Float32 (-1.0 to 1.0)
+                const float32Array = new Float32Array(int16Array.length);
+                for (let i = 0; i < int16Array.length; i++) {
+                    float32Array[i] = int16Array[i] / 32768;
+                }
+                
+                this.queue.push(float32Array);
+                
+                // Start playing when buffer reaches target
+                if (!this.isPlaying && this.queue.length >= this.targetBufferSize) {
+                    this.playQueue();
+                }
+            }
+
+            async playQueue() {
+                this.isPlaying = true;
+                
+                while (this.queue.length > 0) {
+                    const chunk = this.queue.shift();
+                    
+                    // Create audio buffer
+                    const buffer = this.audioContext.createBuffer(1, chunk.length, 16000);
+                    buffer.getChannelData(0).set(chunk);
+                    
+                    // Create buffer source and play
+                    const source = this.audioContext.createBufferSource();
+                    source.buffer = buffer;
+                    source.connect(this.audioContext.destination);
+                    
+                    await new Promise(resolve => {
+                        source.onended = resolve;
+                        source.start();
+                    });
+                }
+                
+                this.isPlaying = false;
+            }
+
+            getQueueDuration() {
+                return this.queue.length * 0.1; // 100ms per chunk
+            }
+
+            stop() {
+                this.queue = [];
+                this.isPlaying = false;
+                if (this.audioContext) {
+                    this.audioContext.close();
+                    this.audioContext = null;
+                }
+            }
+        }
+
+        /**
+         * InterviewApp Class
+         * Phase 5: Frontend Integration
+         * 
+         * Coordinates AudioCapture, AudioPlayer, WebSocket, and UI state.
+         * Manages three-screen flow: Upload → Interview → Scorecard
+         */
+        class InterviewApp {
+            constructor() {
+                this.ws = null;
+                this.audioCapture = null;
+                this.audioPlayer = null;
+                this.sessionId = null;
+                this.reviewData = null;
+                this.currentState = 'idle';
+                this.connectionStatus = 'disconnected';
+            }
+
+            async startInterview(sessionId) {
+                this.sessionId = sessionId;
+                console.log(`[InterviewApp] Starting interview for session: ${sessionId}`);
+
+                try {
+                    // 1. Initialize audio capture
+                    this.audioCapture = new AudioCapture();
+                    await this.audioCapture.initialize();
+                    await this.audioCapture.start();
+
+                    // 2. Initialize audio player
+                    this.audioPlayer = new AudioPlayer();
+                    await this.audioPlayer.initialize();
+
+                    // 3. Connect WebSocket
+                    await this.connectWebSocket(sessionId);
+
+                    // 4. Set up audio chunk handler
+                    this.audioCapture.setChunkHandler((base64Data) => {
+                        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                            this.ws.send(JSON.stringify({
+                                type: 'input_audio_buffer.append',
+                                audio: base64Data
+                            }));
+                        }
+                    });
+
+                    // Show interview screen
+                    this.showScreen('interview');
+                    this.setConnectionStatus('connected');
+                    this.setState('connecting');
+
+                } catch (error) {
+                    console.error('[InterviewApp] Failed to start interview:', error);
+                    throw error;
+                }
+            }
+
+            connectWebSocket(sessionId) {
+                return new Promise((resolve, reject) => {
+                    const wsUrl = `ws://${window.location.host}/ws/interview/${sessionId}`;
+                    console.log(`[InterviewApp] Connecting to WebSocket: ${wsUrl}`);
+
+                    this.ws = new WebSocket(wsUrl);
+
+                    this.ws.onopen = () => {
+                        console.log('[InterviewApp] WebSocket connected');
+                        this.connectionStatus = 'connected';
+                        resolve();
+                    };
+
+                    this.ws.onmessage = (event) => {
+                        try {
+                            const message = JSON.parse(event.data);
+                            this.handleMessage(message);
+                        } catch (error) {
+                            console.error('[InterviewApp] Failed to parse message:', error);
+                        }
+                    };
+
+                    this.ws.onerror = (error) => {
+                        console.error('[InterviewApp] WebSocket error:', error);
+                        this.setConnectionStatus('error');
+                        reject(error);
+                    };
+
+                    this.ws.onclose = () => {
+                        console.log('[InterviewApp] WebSocket closed');
+                        this.connectionStatus = 'disconnected';
+                        this.setConnectionStatus('disconnected');
+                    };
+                });
+            }
+
+            handleMessage(message) {
+                switch (message.type) {
+                    case 'session.created':
+                        console.log('[InterviewApp] Session created, interview starting');
+                        this.setState('listening');
+                        break;
+
+                    case 'response.audio.delta':
+                        if (message.delta) {
+                            this.audioPlayer.addChunk(message.delta);
+                            this.setState('speaking');
+                        }
+                        break;
+
+                    case 'response.done':
+                        this.setState('listening');
+                        break;
+
+                    case 'interview_complete':
+                        console.log('[InterviewApp] Interview complete received');
+                        this.reviewData = message.data;
+                        this.setState('completed');
+                        this.waitForAudioAndShowScorecard();
+                        break;
+
+                    default:
+                        // Log other message types for debugging
+                        if (message.type && !message.type.includes('delta')) {
+                            console.log(`[InterviewApp] Received: ${message.type}`);
+                        }
+                }
+            }
+
+            setState(state) {
+                this.currentState = state;
+                const micIcon = document.getElementById('micIcon');
+                const statusText = document.getElementById('statusText');
+                const turnCounter = document.getElementById('turnCounter');
+
+                switch (state) {
+                    case 'connecting':
+                        micIcon.classList.remove('pulsing');
+                        statusText.textContent = 'Connecting...';
+                        statusText.className = 'status-text';
+                        turnCounter.textContent = 'Initializing interview session...';
+                        break;
+
+                    case 'speaking':
+                        micIcon.classList.add('pulsing');
+                        statusText.textContent = 'AI Speaking...';
+                        statusText.className = 'status-text speaking';
+                        turnCounter.textContent = 'Listen carefully and respond when prompted';
+                        break;
+
+                    case 'listening':
+                        micIcon.classList.remove('pulsing');
+                        statusText.textContent = 'Listening...';
+                        statusText.className = 'status-text listening';
+                        turnCounter.textContent = 'Speak clearly into your microphone';
+                        break;
+
+                    case 'completed':
+                        micIcon.classList.remove('pulsing');
+                        statusText.textContent = 'Interview Complete';
+                        statusText.className = 'status-text';
+                        turnCounter.textContent = 'Processing final review...';
+                        break;
+                }
+            }
+
+            setConnectionStatus(status) {
+                const connectionStatus = document.getElementById('connectionStatus');
+                
+                switch (status) {
+                    case 'connected':
+                        connectionStatus.textContent = '✓ Connected to AI interviewer';
+                        connectionStatus.classList.add('connected');
+                        break;
+                    case 'error':
+                        connectionStatus.textContent = '✗ Connection error';
+                        connectionStatus.classList.remove('connected');
+                        break;
+                    case 'disconnected':
+                        connectionStatus.textContent = 'Disconnected';
+                        connectionStatus.classList.remove('connected');
+                        break;
+                    default:
+                        connectionStatus.textContent = 'Establishing connection...';
+                        connectionStatus.classList.remove('connected');
+                }
+            }
+
+            async waitForAudioAndShowScorecard() {
+                console.log('[InterviewApp] Waiting for audio queue to drain...');
+                
+                // Wait for audio queue to drain
+                while (this.audioPlayer.getQueueDuration() > 0) {
+                    await new Promise(r => setTimeout(r, 100));
+                }
+                
+                // Additional 2s delay for natural pause
+                await new Promise(r => setTimeout(r, 2000));
+                
+                console.log('[InterviewApp] Showing scorecard');
+                this.showScorecard(this.reviewData);
+            }
+
+            showScorecard(reviewData) {
+                // Update scorecard with review data
+                document.getElementById('techScore').textContent = reviewData.technical_score;
+                document.getElementById('techScoreBar').style.width = `${reviewData.technical_score}%`;
+                
+                document.getElementById('commScore').textContent = reviewData.communication_score;
+                document.getElementById('commScoreBar').style.width = `${reviewData.communication_score}%`;
+                
+                const fumbledBadge = document.getElementById('fumbledBadge');
+                const fumbledText = document.getElementById('fumbledText');
+                if (reviewData.fumbled_or_stuttered) {
+                    fumbledBadge.className = 'fumbled-badge yes';
+                    fumbledText.textContent = 'Some fumbling/stuttering detected';
+                } else {
+                    fumbledBadge.className = 'fumbled-badge no';
+                    fumbledText.textContent = 'Clear speech throughout';
+                }
+                
+                document.getElementById('areasImprovement').textContent = reviewData.areas_of_improvement || 'No specific areas noted';
+                document.getElementById('detailedReview').textContent = reviewData.detailed_review || 'No detailed review available';
+
+                // Show scorecard screen
+                this.showScreen('scorecard');
+            }
+
+            showScreen(screenName) {
+                // Hide all screens
+                document.getElementById('screen-upload').classList.remove('active');
+                document.getElementById('screen-interview').classList.remove('active');
+                document.getElementById('screen-scorecard').classList.remove('active');
+
+                // Show requested screen
+                document.getElementById(`screen-${screenName}`).classList.add('active');
+                
+                console.log(`[InterviewApp] Switched to screen: ${screenName}`);
+            }
+
+            endInterview() {
+                console.log('[InterviewApp] Ending interview');
+                
+                // Stop audio capture
+                if (this.audioCapture) {
+                    this.audioCapture.stop();
+                    this.audioCapture = null;
+                }
+
+                // Stop audio player
+                if (this.audioPlayer) {
+                    this.audioPlayer.stop();
+                    this.audioPlayer = null;
+                }
+
+                // Close WebSocket
+                if (this.ws) {
+                    this.ws.close();
+                    this.ws = null;
+                }
+
+                // Reset state
+                this.sessionId = null;
+                this.reviewData = null;
+                this.currentState = 'idle';
+                
+                // Return to upload screen
+                this.showScreen('upload');
+            }
+
+            reset() {
+                this.endInterview();
+                
+                // Reset upload UI
+                document.getElementById('resumePreview').classList.remove('show');
+                document.getElementById('uploadSection').style.display = 'block';
+                document.getElementById('fileInput').value = '';
+            }
+        }
+
+        // Global instances
+        let interviewApp = null;
         let currentSessionId = null;
 
         /**
-         * Application State Management
+         * Legacy Application State Management (refactored for Phase 5)
          */
         const app = {
-            // UI Elements
             elements: {
                 uploadSection: document.getElementById('uploadSection'),
                 fileInput: document.getElementById('fileInput'),
@@ -597,27 +1135,20 @@
                 resumeText: document.getElementById('resumeText'),
                 startInterviewBtn: document.getElementById('startInterviewBtn'),
                 startSpinner: document.getElementById('startSpinner'),
-                interviewSection: document.getElementById('interviewSection'),
-                audioVisualizer: document.getElementById('audioVisualizer'),
                 endInterviewBtn: document.getElementById('endInterviewBtn'),
+                newInterviewBtn: document.getElementById('newInterviewBtn'),
                 permissionModal: document.getElementById('permissionModal'),
                 retryPermissionBtn: document.getElementById('retryPermissionBtn'),
                 cancelPermissionBtn: document.getElementById('cancelPermissionBtn'),
-                retrySpinner: document.getElementById('retrySpinner'),
-                turnCounter: document.getElementById('turnCounter')
+                retrySpinner: document.getElementById('retrySpinner')
             },
 
-            /**
-             * Initialize the application
-             */
             init() {
                 this.bindEvents();
-                console.log('[App] Initialized');
+                interviewApp = new InterviewApp();
+                console.log('[App] Initialized with InterviewApp');
             },
 
-            /**
-             * Bind event listeners
-             */
             bindEvents() {
                 const { elements } = this;
 
@@ -647,15 +1178,13 @@
                 // Interview buttons
                 elements.startInterviewBtn.addEventListener('click', () => this.startInterview());
                 elements.endInterviewBtn.addEventListener('click', () => this.endInterview());
+                elements.newInterviewBtn.addEventListener('click', () => this.resetInterview());
 
                 // Permission modal
                 elements.retryPermissionBtn.addEventListener('click', () => this.retryPermission());
                 elements.cancelPermissionBtn.addEventListener('click', () => this.hidePermissionModal());
             },
 
-            /**
-             * Handle file selection
-             */
             handleFileSelect(event) {
                 const file = event.target.files[0];
                 if (file) {
@@ -663,19 +1192,14 @@
                 }
             },
 
-            /**
-             * Handle file upload
-             */
             async handleFileUpload(file) {
                 const { elements } = this;
 
-                // Validate file type
                 if (file.type !== 'application/pdf') {
                     this.showError('Please upload a PDF file');
                     return;
                 }
 
-                // Show loading state
                 elements.uploadBtn.disabled = true;
                 elements.uploadSpinner.classList.add('show');
                 this.hideError();
@@ -697,7 +1221,6 @@
                     const data = await response.json();
                     currentSessionId = data.session_id;
 
-                    // Show resume preview
                     elements.resumeText.textContent = data.resume_preview;
                     elements.resumePreview.classList.add('show');
                     elements.uploadSection.style.display = 'none';
@@ -713,9 +1236,6 @@
                 }
             },
 
-            /**
-             * Start the interview
-             */
             async startInterview() {
                 const { elements } = this;
 
@@ -723,33 +1243,12 @@
                 elements.startSpinner.classList.add('show');
 
                 try {
-                    // Initialize audio capture
-                    audioCapture = new AudioCapture();
-                    await audioCapture.initialize();
-                    await audioCapture.start();
-
-                    // Set up chunk handler for WebSocket integration (Phase 5)
-                    audioCapture.setChunkHandler((base64Data, timestamp) => {
-                        // Phase 5: This will send to WebSocket
-                        // For now, just log occasional chunks
-                        if (audioCapture.getChunkCount() % 50 === 0) {
-                            console.log(`[App] Audio chunk ready for WebSocket: ${base64Data.substring(0, 50)}...`);
-                        }
-                    });
-
-                    // Show interview section
-                    elements.interviewSection.classList.add('show');
-                    elements.resumePreview.classList.remove('show');
-
-                    console.log('[App] Interview started');
-
-                    // Phase 5: Initialize WebSocket connection here
-                    // this.initializeWebSocket(currentSessionId);
+                    await interviewApp.startInterview(currentSessionId);
+                    console.log('[App] Interview started successfully');
 
                 } catch (error) {
                     console.error('[App] Start interview error:', error);
                     
-                    // Handle permission denial
                     if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
                         this.showPermissionModal();
                     } else {
@@ -762,56 +1261,46 @@
                 }
             },
 
-            /**
-             * End the interview
-             */
             endInterview() {
+                interviewApp.endInterview();
+                
+                // Reset UI to upload screen with resume preview
+                document.getElementById('screen-interview').classList.remove('active');
+                document.getElementById('screen-upload').classList.add('active');
+                document.getElementById('resumePreview').classList.add('show');
+                document.getElementById('uploadSection').style.display = 'none';
+                
                 const { elements } = this;
-
-                // Stop audio capture
-                if (audioCapture) {
-                    audioCapture.stop();
-                    audioCapture = null;
-                }
-
-                // Phase 5: Close WebSocket connection here
-
-                // Reset UI
-                elements.interviewSection.classList.remove('show');
-                elements.resumePreview.classList.add('show');
                 elements.startInterviewBtn.disabled = false;
-
-                console.log('[App] Interview ended');
             },
 
-            /**
-             * Show permission denial modal
-             */
+            resetInterview() {
+                interviewApp.reset();
+                currentSessionId = null;
+                
+                const { elements } = this;
+                elements.startInterviewBtn.disabled = false;
+                
+                console.log('[App] Interview reset, ready for new session');
+            },
+
             showPermissionModal() {
                 this.elements.permissionModal.classList.add('show');
             },
 
-            /**
-             * Hide permission denial modal
-             */
             hidePermissionModal() {
                 this.elements.permissionModal.classList.remove('show');
                 this.elements.startInterviewBtn.disabled = false;
             },
 
-            /**
-             * Retry permission request
-             */
             async retryPermission() {
                 const { elements } = this;
                 elements.retrySpinner.classList.add('show');
 
                 try {
-                    // Try to request permission again
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    stream.getTracks().forEach(track => track.stop()); // Clean up test stream
+                    stream.getTracks().forEach(track => track.stop());
                     
-                    // Success! Hide modal and start interview
                     this.hidePermissionModal();
                     await this.startInterview();
 
@@ -819,7 +1308,6 @@
                     console.error('[App] Permission retry failed:', error);
                     
                     if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
-                        // Still denied, keep modal open but update message
                         alert('Microphone access is still denied. Please check your browser settings and try again.');
                     } else {
                         this.hidePermissionModal();
@@ -830,17 +1318,11 @@
                 }
             },
 
-            /**
-             * Show error message
-             */
             showError(message) {
                 this.elements.uploadError.textContent = message;
                 this.elements.uploadError.classList.add('show');
             },
 
-            /**
-             * Hide error message
-             */
             hideError() {
                 this.elements.uploadError.classList.remove('show');
             }
