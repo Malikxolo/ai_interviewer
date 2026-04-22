@@ -24,16 +24,16 @@
 
 ### Session Configuration
 
-- [ ] **SESSION-01**: Backend sends `session.update` event upon connection
-- [ ] **SESSION-02**: System instructions include resume text and interview behavior rules
-- [ ] **SESSION-03**: Instructions specify AI acts as senior technical interviewer
-- [ ] **SESSION-04**: Instructions mandate questions strictly based on resume content
-- [ ] **SESSION-05**: Instructions define 7-8 conversational turn limit
-- [ ] **SESSION-06**: Instructions specify cross-questioning on specific terms from answers
-- [ ] **SESSION-07**: Instructions require tracking audio clarity, fumbling, stuttering, confidence
-- [ ] **SESSION-08**: Instructions specify graceful verbal farewell on final turn
-- [ ] **SESSION-09**: Instructions mandate calling `submit_interview_review` tool after saying goodbye
-- [ ] **SESSION-10**: Tools array includes `submit_interview_review` with proper schema
+- [x] **SESSION-01**: Backend sends `session.update` event upon connection
+- [x] **SESSION-02**: System instructions include resume text and interview behavior rules
+- [x] **SESSION-03**: Instructions specify AI acts as senior technical interviewer
+- [x] **SESSION-04**: Instructions mandate questions strictly based on resume content
+- [x] **SESSION-05**: Instructions define 7-8 conversational turn limit
+- [x] **SESSION-06**: Instructions specify cross-questioning on specific terms from answers
+- [x] **SESSION-07**: Instructions require tracking audio clarity, fumbling, stuttering, confidence
+- [x] **SESSION-08**: Instructions specify graceful verbal farewell on final turn
+- [x] **SESSION-09**: Instructions mandate calling `submit_interview_review` tool after saying goodbye
+- [x] **SESSION-10**: Tools array includes `submit_interview_review` with proper schema
 
 ### Audio Streaming
 
@@ -48,7 +48,7 @@
 
 ### Tool Calling
 
-- [ ] **TOOL-01**: Azure model calls `submit_interview_review` after verbal farewell
+- [x] **TOOL-01**: Azure model calls `submit_interview_review` after verbal farewell
 - [x] **TOOL-02**: Backend receives `response.function_call_arguments.done` event
 - [x] **TOOL-03**: Backend parses JSON arguments from tool call
 - [x] **TOOL-04**: Backend stores review data in session (technical_score, communication_score, fumbled_or_stuttered, areas_of_improvement, detailed_review)
@@ -122,16 +122,16 @@
 | WS-03 | Phase 2 | Complete |
 | WS-04 | Phase 2 | Complete |
 | WS-05 | Phase 2 | Complete |
-| SESSION-01 | Phase 3 | Pending |
-| SESSION-02 | Phase 3 | Pending |
-| SESSION-03 | Phase 3 | Pending |
-| SESSION-04 | Phase 3 | Pending |
-| SESSION-05 | Phase 3 | Pending |
-| SESSION-06 | Phase 3 | Pending |
-| SESSION-07 | Phase 3 | Pending |
-| SESSION-08 | Phase 3 | Pending |
-| SESSION-09 | Phase 3 | Pending |
-| SESSION-10 | Phase 3 | Pending |
+| SESSION-01 | Phase 3 | Complete |
+| SESSION-02 | Phase 3 | Complete |
+| SESSION-03 | Phase 3 | Complete |
+| SESSION-04 | Phase 3 | Complete |
+| SESSION-05 | Phase 3 | Complete |
+| SESSION-06 | Phase 3 | Complete |
+| SESSION-07 | Phase 3 | Complete |
+| SESSION-08 | Phase 3 | Complete |
+| SESSION-09 | Phase 3 | Complete |
+| SESSION-10 | Phase 3 | Complete |
 | AUDIO-01 | Phase 4 | Pending |
 | AUDIO-02 | Phase 4 | Pending |
 | AUDIO-03 | Phase 5 | Pending |
@@ -140,7 +140,7 @@
 | AUDIO-06 | Phase 5 | Pending |
 | AUDIO-07 | Phase 5 | Pending |
 | AUDIO-08 | Phase 5 | Pending |
-| TOOL-01 | Phase 3 | Pending |
+| TOOL-01 | Phase 3 | Complete |
 | TOOL-02 | Phase 2 | Complete |
 | TOOL-03 | Phase 2 | Complete |
 | TOOL-04 | Phase 2 | Complete |
@@ -170,4 +170,4 @@
 ---
 
 *Requirements defined: 2025-04-22*  
-*Last updated: 2025-04-22 after Phase 2 completion*
+*Last updated: 2025-04-22 after Phase 3 completion*
