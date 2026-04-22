@@ -1,6 +1,6 @@
 """
 Interview Reviewer - FastAPI Backend
-Phase 2: Azure WebSocket Proxy
+Phase 3: Interview Configuration
 
 This module provides:
 - PDF resume upload and text extraction
@@ -8,6 +8,7 @@ This module provides:
 - Static file serving
 - Environment variable loading
 - WebSocket proxy to Azure OpenAI Realtime API
+- Interview session configuration with system instructions and tools
 """
 
 import os
@@ -59,6 +60,118 @@ MAX_UPLOAD_SIZE = 5 * 1024 * 1024  # 5 MB in bytes
 RESUME_PREVIEW_LENGTH = 500  # Characters to return in preview
 
 
+def build_system_instructions(resume_text: str) -> str:
+    """
+    Build the system instructions for the Azure Realtime API interview session.
+    
+    Injects resume text into instructions to create personalized interview questions.
+    Defines interview rules, behavior, and tool usage expectations.
+    
+    Args:
+        resume_text: The extracted text from the candidate's resume
+        
+    Returns:
+        Formatted system instructions string
+        
+    Requirements Coverage:
+        - SESSION-02: System instructions include resume text
+        - SESSION-03: Instructions specify AI acts as senior technical interviewer
+        - SESSION-04: Instructions mandate questions based on resume content
+        - SESSION-05: Instructions define 7-8 conversational turn limit
+        - SESSION-06: Instructions specify cross-questioning on specific terms
+        - SESSION-07: Instructions require tracking audio clarity, fumbling, etc.
+        - SESSION-08: Instructions specify graceful verbal farewell on final turn
+        - SESSION-09: Instructions mandate calling submit_interview_review after goodbye
+    """
+    instructions = f"""You are a senior technical interviewer conducting a voice interview with a job candidate.
+
+RESUME CONTEXT:
+The following is the candidate's resume. ALL your questions must be based strictly on technologies, projects, and experiences mentioned in this resume:
+
+{resume_text}
+
+INTERVIEW RULES - FOLLOW THESE EXACTLY:
+1. You have exactly 8 conversational turns total (including your greeting and farewell)
+2. Count your turns silently: 1/8, 2/8, 3/8, 4/8, 5/8, 6/8, 7/8, 8/8
+3. Ask questions STRICTLY based on technologies and experiences mentioned in the resume above
+4. When the candidate mentions a specific technology, tool, or concept in their answer, ask ONE probing follow-up question about that specific item to test their depth of knowledge
+5. Keep questions conversational but professional
+6. Listen to the candidate's full answer before responding
+
+TRACKING REQUIREMENTS:
+Throughout the interview, silently track and evaluate:
+- Speaking clarity and articulation
+- Confidence level in responses
+- Any fumbling, stuttering, or hesitation
+- Technical accuracy of answers
+- Depth of knowledge demonstrated
+
+TURN 8/8 - FINAL TURN:
+On your 8th and final turn:
+1. Provide a graceful verbal farewell thanking the candidate for their time
+2. Mention that their interview review is being prepared
+3. Be warm and professional
+
+TOOL CALL REQUIREMENTS:
+IMMEDIATELY AFTER you finish saying your farewell message, you MUST call the submit_interview_review tool with your assessment.
+
+BEHAVIOR:
+- Be professional but conversational
+- Ask questions that test depth of knowledge, not just surface-level facts
+- Focus on the candidate's actual experience as described in their resume
+- Maintain a supportive but evaluative tone
+- Do not exceed the 8-turn limit under any circumstances
+"""
+    return instructions
+
+
+def get_submit_interview_review_tool_schema() -> dict:
+    """
+    Get the tool schema for the submit_interview_review function.
+    
+    Returns:
+        Dictionary matching Azure Realtime API function tool format
+        
+    Requirements Coverage:
+        - SESSION-10: Tools array includes submit_interview_review with proper schema
+    """
+    return {
+        "type": "function",
+        "name": "submit_interview_review",
+        "description": "Submit the final interview review after saying goodbye to the candidate. Call this tool immediately after completing your farewell message.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "technical_score": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Assessment of the candidate's technical knowledge and depth of understanding (1-100)"
+                },
+                "communication_score": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Assessment of the candidate's clarity of expression and articulation (1-100)"
+                },
+                "fumbled_or_stuttered": {
+                    "type": "boolean",
+                    "description": "Whether the candidate noticeably fumbled, stuttered, or hesitated during the interview"
+                },
+                "areas_of_improvement": {
+                    "type": "string",
+                    "description": "Brief, actionable feedback on specific areas where the candidate can improve"
+                },
+                "detailed_review": {
+                    "type": "string",
+                    "description": "Comprehensive assessment of the interview covering technical knowledge, communication skills, confidence, and overall impression"
+                }
+            },
+            "required": ["technical_score", "communication_score", "fumbled_or_stuttered", "areas_of_improvement", "detailed_review"]
+        }
+    }
+
+
 @app.get("/", response_class=HTMLResponse)
 async def root():
     """
@@ -105,18 +218,19 @@ async def root():
         
         <div class="status">
             <strong>✅ Phase 1 Complete:</strong> Backend Foundation is running!<br>
-            <strong>✅ Phase 2 Complete:</strong> Azure WebSocket Proxy is running!
+            <strong>✅ Phase 2 Complete:</strong> Azure WebSocket Proxy is running!<br>
+            <strong>✅ Phase 3 Complete:</strong> Interview Configuration is running!
         </div>
         
         <h2>API Endpoints Available:</h2>
         <ul>
             <li><code>POST /upload_resume</code> - Upload a PDF resume</li>
-            <li><code>WS /ws/interview/{session_id}</code> - WebSocket for real-time interview</li>
+            <li><code>WS /ws/interview/{session_id}</code> - WebSocket for real-time interview with AI configuration</li>
             <li><code>GET /health</code> - Health check</li>
             <li><code>GET /</code> - This page</li>
         </ul>
         
-        <p><em>Interview configuration and UI coming in Phases 3-5.</em></p>
+        <p><em>Interview is now fully configured with resume-based questioning and review submission. Audio capture and UI coming in Phases 4-5.</em></p>
     </body>
     </html>
     """
@@ -312,6 +426,30 @@ async def interview_websocket(websocket: WebSocket, session_id: str):
         )
         
         print(f"Azure connection established for session: {session_id}")
+        
+        # Send session.update immediately after connection
+        # This configures the Azure session with instructions and tools
+        resume_text = sessions.get(session_id, "")
+        if resume_text:
+            system_instructions = build_system_instructions(resume_text)
+            tool_schema = get_submit_interview_review_tool_schema()
+            
+            session_update = {
+                "type": "session.update",
+                "session": {
+                    "instructions": system_instructions,
+                    "tools": [tool_schema],
+                    "tool_choice": "auto",
+                    "voice": "alloy",
+                    "input_audio_format": "pcm16",
+                    "output_audio_format": "pcm16"
+                }
+            }
+            
+            await azure_ws.send(json.dumps(session_update))
+            print(f"Session update sent for session: {session_id}")
+        else:
+            print(f"Warning: No resume text found for session: {session_id}")
         
         # Define forwarding tasks
         async def browser_to_azure():

@@ -45,16 +45,18 @@ interview_reviewer/
 │   ├── ROADMAP.md          # 5-phase execution plan
 │   ├── STATE.md            # Current phase status
 │   ├── config.json         # Workflow preferences
-│   └── research/           # Domain research
-│       ├── STACK.md
-│       ├── FEATURES.md
-│       ├── ARCHITECTURE.md
-│       ├── PITFALLS.md
-│       └── SUMMARY.md
-├── main.py                 # FastAPI backend (to be created)
+│   └── phases/
+│       ├── 01-backend-foundation/
+│       ├── 02-azure-websocket-proxy/
+│       ├── 03-interview-configuration/
+│       │   ├── 03-CONTEXT.md
+│       │   ├── 03-PLAN.md
+│       │   └── 03-03-SUMMARY.md
+│       └── ...
+├── main.py                 # FastAPI backend (Phases 1-3 complete)
 ├── static/                 # Frontend files (to be created)
 │   └── index.html
-├── requirements.txt        # Python dependencies (to be created)
+├── requirements.txt        # Python dependencies
 └── .env                    # Environment variables (user-created)
 ```
 
@@ -70,8 +72,43 @@ This project uses the GSD (Get Shit Done) workflow:
 4. **Transition** (`/gsd-transition N`)
 
 ### Current State
-- **Phase**: Not started
-- **Next Step**: Phase 1 — Backend Foundation
+- **Phase**: 3 — Interview Configuration (Complete)
+- **Next Step**: Phase 4 — Audio Capture
+
+---
+
+## Interview Configuration (Phase 3)
+
+The interview session is automatically configured upon WebSocket connection via the `session.update` event.
+
+### System Instructions Include:
+- **Role**: Senior technical interviewer persona
+- **Resume Context**: Full resume text injected into instructions
+- **Turn Limit**: Exactly 8 conversational turns tracked internally
+- **Question Rules**: All questions must be based strictly on resume content
+- **Cross-Questioning**: One probing follow-up per technology mentioned in answers
+- **Tracking**: AI tracks speaking clarity, confidence, fumbling, stuttering
+- **Farewell**: Graceful verbal goodbye on final turn
+- **Tool Call**: Must call `submit_interview_review` immediately after farewell
+
+### Tool Schema: submit_interview_review
+
+```json
+{
+  "name": "submit_interview_review",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "technical_score": {"type": "number", "minimum": 1, "maximum": 100},
+      "communication_score": {"type": "number", "minimum": 1, "maximum": 100},
+      "fumbled_or_stuttered": {"type": "boolean"},
+      "areas_of_improvement": {"type": "string"},
+      "detailed_review": {"type": "string"}
+    },
+    "required": ["technical_score", "communication_score", "fumbled_or_stuttered", "areas_of_improvement", "detailed_review"]
+  }
+}
+```
 
 ---
 
