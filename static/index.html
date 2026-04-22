@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Reviewer - Voice Interview Platform</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #2d3748;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        /* Upload section */
+        .upload-section {
+            background: #f7fafc;
+            border: 2px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .upload-section:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+
+        .upload-section.dragover {
+            border-color: #667eea;
+            background: #e6fffa;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #4a5568;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        /* Resume preview */
+        .resume-preview {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 8px;
+        }
+
+        .resume-preview.show {
+            display: block;
+        }
+
+        .resume-preview h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .resume-text {
+            color: #4a5568;
+            font-size: 0.9rem;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Interview section */
+        .interview-section {
+            display: none;
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .interview-section.show {
+            display: block;
+        }
+
+        .interview-status {
+            font-size: 1.2rem;
+            color: #4a5568;
+            margin-bottom: 30px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            background: #48bb78;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .audio-visualizer {
+            width: 100%;
+            height: 100px;
+            background: #1a202c;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #48bb78;
+            font-family: monospace;
+        }
+
+        .turn-counter {
+            font-size: 1.5rem;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .modal-text {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .modal-steps {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .modal-steps ol {
+            margin-left: 20px;
+            color: #4a5568;
+        }
+
+        .modal-steps li {
+            margin-bottom: 8px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Error message */
+        .error-message {
+            display: none;
+            background: #fed7d7;
+            color: #c53030;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        .spinner.show {
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .upload-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Interview Reviewer</h1>
+        <p class="subtitle">AI-powered voice interview with personalized feedback</p>
+
+        <!-- Upload Section -->
+        <div class="upload-section" id="uploadSection">
+            <div class="upload-icon">📄</div>
+            <p class="upload-text">Upload your resume (PDF) to begin the interview</p>
+            <input type="file" id="fileInput" class="file-input" accept=".pdf" />
+            <button class="btn" id="uploadBtn">
+                <span class="spinner" id="uploadSpinner"></span>
+                Choose PDF File
+            </button>
+            <div class="error-message" id="uploadError"></div>
+        </div>
+
+        <!-- Resume Preview -->
+        <div class="resume-preview" id="resumePreview">
+            <h3>Resume Uploaded ✓</h3>
+            <div class="resume-text" id="resumeText"></div>
+            <button class="btn" id="startInterviewBtn" style="margin-top: 20px;">
+                <span class="spinner" id="startSpinner"></span>
+                Start Interview
+            </button>
+        </div>
+
+        <!-- Interview Section -->
+        <div class="interview-section" id="interviewSection">
+            <div class="interview-status">
+                <span class="status-indicator"></span>
+                Interview in progress...
+            </div>
+            <div class="turn-counter" id="turnCounter">Turn 1 / 8</div>
+            <div class="audio-visualizer" id="audioVisualizer">
+                🎤 Audio capture active
+            </div>
+            <div id="interviewStatus"></div>
+            <button class="btn btn-secondary" id="endInterviewBtn" style="margin-top: 20px;">
+                End Interview
+            </button>
+        </div>
+    </div>
+
+    <!-- Permission Denial Modal -->
+    <div class="modal-overlay" id="permissionModal">
+        <div class="modal">
+            <h2 class="modal-title">🎤 Microphone Access Required</h2>
+            <p class="modal-text">
+                The interview requires microphone access to conduct the voice interview. 
+                Please enable microphone permissions to continue.
+            </p>
+            <div class="modal-steps">
+                <strong>To enable microphone access:</strong>
+                <ol>
+                    <li>Click the lock icon 🔒 in your browser's address bar</li>
+                    <li>Find "Microphone" or "Audio" permissions</li>
+                    <li>Change the setting to "Allow"</li>
+                    <li>Click "Try Again" below</li>
+                </ol>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancelPermissionBtn">Cancel</button>
+                <button class="btn" id="retryPermissionBtn">
+                    <span class="spinner" id="retrySpinner"></span>
+                    Try Again
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * AudioCapture Class
+         * Phase 4: Audio Capture Implementation
+         * 
+         * Manages microphone access, AudioWorklet processing, and audio chunk generation.
+         * Converts audio to PCM 16kHz mono format for Azure Realtime API.
+         * 
+         * Requirements Coverage:
+         *   - AUDIO-01: Frontend captures microphone audio using getUserMedia
+         *   - AUDIO-02: Audio is encoded to PCM 16kHz mono format
+         */
+        class AudioCapture {
+            constructor() {
+                this.stream = null;
+                this.audioContext = null;
+                this.workletNode = null;
+                this.sourceNode = null;
+                this.isCapturing = false;
+                this.audioChunks = [];
+                this.chunkCount = 0;
+                this.chunkHandler = null;
+            }
+
+            /**
+             * Initialize audio capture
+             * Requests microphone permission and sets up AudioWorklet
+             * @returns {Promise<boolean>} - Success status
+             */
+            async initialize() {
+                try {
+                    // Step 1: Request microphone permission
+                    console.log('[AudioCapture] Requesting microphone permission...');
+                    this.stream = await navigator.mediaDevices.getUserMedia({ 
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                            autoGainControl: true,
+                            sampleRate: 16000  // Request 16kHz if supported
+                        } 
+                    });
+                    console.log('[AudioCapture] Microphone access granted');
+
+                    // Step 2: Create AudioContext at target sample rate (16kHz)
+                    // Note: Some browsers may not support sampleRate option, so we'll handle resampling in worklet
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    try {
+                        this.audioContext = new AudioContextClass({ sampleRate: 16000 });
+                    } catch (e) {
+                        // Fallback: create at default rate, worklet will resample
+                        console.log('[AudioCapture] 16kHz not supported, using default rate with resampling');
+                        this.audioContext = new AudioContextClass();
+                    }
+                    
+                    console.log(`[AudioCapture] AudioContext created: ${this.audioContext.sampleRate}Hz`);
+
+                    // Step 3: Load AudioWorklet module
+                    await this.audioContext.audioWorklet.addModule('/static/audio-processor.js');
+                    console.log('[AudioCapture] AudioWorklet module loaded');
+
+                    // Step 4: Create worklet node
+                    this.workletNode = new AudioWorkletNode(this.audioContext, 'audio-processor');
+                    
+                    // Step 5: Set up message handler for audio chunks
+                    this.workletNode.port.onmessage = (event) => {
+                        if (event.data.type === 'audio-chunk') {
+                            this.handleAudioChunk(event.data);
+                        }
+                    };
+
+                    // Step 6: Create media stream source
+                    this.sourceNode = this.audioContext.createMediaStreamSource(this.stream);
+                    
+                    // Step 7: Connect source to worklet (don't connect worklet to destination to avoid feedback)
+                    this.sourceNode.connect(this.workletNode);
+                    
+                    console.log('[AudioCapture] Audio pipeline connected');
+                    return true;
+
+                } catch (error) {
+                    console.error('[AudioCapture] Initialization error:', error);
+                    throw error;
+                }
+            }
+
+            /**
+             * Handle incoming audio chunk from worklet
+             * @param {Object} chunkData - Chunk data from worklet
+             */
+            handleAudioChunk(chunkData) {
+                this.chunkCount++;
+                
+                // Store chunk for potential debugging
+                this.audioChunks.push({
+                    data: chunkData.data,
+                    timestamp: chunkData.timestamp,
+                    samples: chunkData.samples
+                });
+
+                // Log every 10th chunk to avoid console spam
+                if (this.chunkCount % 10 === 0) {
+                    console.log(`[AudioCapture] Chunk #${this.chunkCount}: ${chunkData.data.length} bytes (base64), ${chunkData.samples} samples`);
+                }
+
+                // Call external handler if set (for WebSocket integration in Phase 5)
+                if (this.chunkHandler) {
+                    this.chunkHandler(chunkData.data, chunkData.timestamp);
+                }
+            }
+
+            /**
+             * Start audio capture
+             * Resumes AudioContext if suspended
+             */
+            async start() {
+                if (!this.audioContext) {
+                    throw new Error('AudioCapture not initialized. Call initialize() first.');
+                }
+
+                if (this.audioContext.state === 'suspended') {
+                    await this.audioContext.resume();
+                }
+
+                this.isCapturing = true;
+                this.chunkCount = 0;
+                this.audioChunks = [];
+                
+                console.log('[AudioCapture] Capture started');
+            }
+
+            /**
+             * Stop audio capture
+             * Closes AudioContext and releases resources
+             */
+            stop() {
+                this.isCapturing = false;
+
+                // Disconnect nodes
+                if (this.sourceNode) {
+                    this.sourceNode.disconnect();
+                    this.sourceNode = null;
+                }
+
+                if (this.workletNode) {
+                    this.workletNode.disconnect();
+                    this.workletNode = null;
+                }
+
+                // Stop all tracks in the stream
+                if (this.stream) {
+                    this.stream.getTracks().forEach(track => track.stop());
+                    this.stream = null;
+                }
+
+                // Close audio context
+                if (this.audioContext) {
+                    this.audioContext.close();
+                    this.audioContext = null;
+                }
+
+                console.log('[AudioCapture] Capture stopped');
+            }
+
+            /**
+             * Set handler for audio chunks
+             * @param {Function} handler - Callback function(chunkData, timestamp)
+             */
+            setChunkHandler(handler) {
+                this.chunkHandler = handler;
+            }
+
+            /**
+             * Get captured chunks (for debugging)
+             * @returns {Array} - Array of captured chunks
+             */
+            getChunks() {
+                return this.audioChunks;
+            }
+
+            /**
+             * Get chunk count
+             * @returns {number} - Number of chunks captured
+             */
+            getChunkCount() {
+                return this.chunkCount;
+            }
+        }
+
+        // Global audio capture instance
+        let audioCapture = null;
+        let currentSessionId = null;
+
+        /**
+         * Application State Management
+         */
+        const app = {
+            // UI Elements
+            elements: {
+                uploadSection: document.getElementById('uploadSection'),
+                fileInput: document.getElementById('fileInput'),
+                uploadBtn: document.getElementById('uploadBtn'),
+                uploadSpinner: document.getElementById('uploadSpinner'),
+                uploadError: document.getElementById('uploadError'),
+                resumePreview: document.getElementById('resumePreview'),
+                resumeText: document.getElementById('resumeText'),
+                startInterviewBtn: document.getElementById('startInterviewBtn'),
+                startSpinner: document.getElementById('startSpinner'),
+                interviewSection: document.getElementById('interviewSection'),
+                audioVisualizer: document.getElementById('audioVisualizer'),
+                endInterviewBtn: document.getElementById('endInterviewBtn'),
+                permissionModal: document.getElementById('permissionModal'),
+                retryPermissionBtn: document.getElementById('retryPermissionBtn'),
+                cancelPermissionBtn: document.getElementById('cancelPermissionBtn'),
+                retrySpinner: document.getElementById('retrySpinner'),
+                turnCounter: document.getElementById('turnCounter')
+            },
+
+            /**
+             * Initialize the application
+             */
+            init() {
+                this.bindEvents();
+                console.log('[App] Initialized');
+            },
+
+            /**
+             * Bind event listeners
+             */
+            bindEvents() {
+                const { elements } = this;
+
+                // Upload section
+                elements.uploadBtn.addEventListener('click', () => elements.fileInput.click());
+                elements.fileInput.addEventListener('change', (e) => this.handleFileSelect(e));
+                
+                // Drag and drop
+                elements.uploadSection.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    elements.uploadSection.classList.add('dragover');
+                });
+                
+                elements.uploadSection.addEventListener('dragleave', () => {
+                    elements.uploadSection.classList.remove('dragover');
+                });
+                
+                elements.uploadSection.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    elements.uploadSection.classList.remove('dragover');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        this.handleFileUpload(files[0]);
+                    }
+                });
+
+                // Interview buttons
+                elements.startInterviewBtn.addEventListener('click', () => this.startInterview());
+                elements.endInterviewBtn.addEventListener('click', () => this.endInterview());
+
+                // Permission modal
+                elements.retryPermissionBtn.addEventListener('click', () => this.retryPermission());
+                elements.cancelPermissionBtn.addEventListener('click', () => this.hidePermissionModal());
+            },
+
+            /**
+             * Handle file selection
+             */
+            handleFileSelect(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    this.handleFileUpload(file);
+                }
+            },
+
+            /**
+             * Handle file upload
+             */
+            async handleFileUpload(file) {
+                const { elements } = this;
+
+                // Validate file type
+                if (file.type !== 'application/pdf') {
+                    this.showError('Please upload a PDF file');
+                    return;
+                }
+
+                // Show loading state
+                elements.uploadBtn.disabled = true;
+                elements.uploadSpinner.classList.add('show');
+                this.hideError();
+
+                try {
+                    const formData = new FormData();
+                    formData.append('file', file);
+
+                    const response = await fetch('/upload_resume', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.detail || 'Upload failed');
+                    }
+
+                    const data = await response.json();
+                    currentSessionId = data.session_id;
+
+                    // Show resume preview
+                    elements.resumeText.textContent = data.resume_preview;
+                    elements.resumePreview.classList.add('show');
+                    elements.uploadSection.style.display = 'none';
+
+                    console.log(`[App] Resume uploaded, session: ${currentSessionId}`);
+
+                } catch (error) {
+                    console.error('[App] Upload error:', error);
+                    this.showError(error.message || 'Failed to upload resume');
+                } finally {
+                    elements.uploadBtn.disabled = false;
+                    elements.uploadSpinner.classList.remove('show');
+                }
+            },
+
+            /**
+             * Start the interview
+             */
+            async startInterview() {
+                const { elements } = this;
+
+                elements.startInterviewBtn.disabled = true;
+                elements.startSpinner.classList.add('show');
+
+                try {
+                    // Initialize audio capture
+                    audioCapture = new AudioCapture();
+                    await audioCapture.initialize();
+                    await audioCapture.start();
+
+                    // Set up chunk handler for WebSocket integration (Phase 5)
+                    audioCapture.setChunkHandler((base64Data, timestamp) => {
+                        // Phase 5: This will send to WebSocket
+                        // For now, just log occasional chunks
+                        if (audioCapture.getChunkCount() % 50 === 0) {
+                            console.log(`[App] Audio chunk ready for WebSocket: ${base64Data.substring(0, 50)}...`);
+                        }
+                    });
+
+                    // Show interview section
+                    elements.interviewSection.classList.add('show');
+                    elements.resumePreview.classList.remove('show');
+
+                    console.log('[App] Interview started');
+
+                    // Phase 5: Initialize WebSocket connection here
+                    // this.initializeWebSocket(currentSessionId);
+
+                } catch (error) {
+                    console.error('[App] Start interview error:', error);
+                    
+                    // Handle permission denial
+                    if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+                        this.showPermissionModal();
+                    } else {
+                        this.showError(`Failed to start interview: ${error.message}`);
+                    }
+
+                    elements.startInterviewBtn.disabled = false;
+                } finally {
+                    elements.startSpinner.classList.remove('show');
+                }
+            },
+
+            /**
+             * End the interview
+             */
+            endInterview() {
+                const { elements } = this;
+
+                // Stop audio capture
+                if (audioCapture) {
+                    audioCapture.stop();
+                    audioCapture = null;
+                }
+
+                // Phase 5: Close WebSocket connection here
+
+                // Reset UI
+                elements.interviewSection.classList.remove('show');
+                elements.resumePreview.classList.add('show');
+                elements.startInterviewBtn.disabled = false;
+
+                console.log('[App] Interview ended');
+            },
+
+            /**
+             * Show permission denial modal
+             */
+            showPermissionModal() {
+                this.elements.permissionModal.classList.add('show');
+            },
+
+            /**
+             * Hide permission denial modal
+             */
+            hidePermissionModal() {
+                this.elements.permissionModal.classList.remove('show');
+                this.elements.startInterviewBtn.disabled = false;
+            },
+
+            /**
+             * Retry permission request
+             */
+            async retryPermission() {
+                const { elements } = this;
+                elements.retrySpinner.classList.add('show');
+
+                try {
+                    // Try to request permission again
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    stream.getTracks().forEach(track => track.stop()); // Clean up test stream
+                    
+                    // Success! Hide modal and start interview
+                    this.hidePermissionModal();
+                    await this.startInterview();
+
+                } catch (error) {
+                    console.error('[App] Permission retry failed:', error);
+                    
+                    if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+                        // Still denied, keep modal open but update message
+                        alert('Microphone access is still denied. Please check your browser settings and try again.');
+                    } else {
+                        this.hidePermissionModal();
+                        this.showError(`Microphone error: ${error.message}`);
+                    }
+                } finally {
+                    elements.retrySpinner.classList.remove('show');
+                }
+            },
+
+            /**
+             * Show error message
+             */
+            showError(message) {
+                this.elements.uploadError.textContent = message;
+                this.elements.uploadError.classList.add('show');
+            },
+
+            /**
+             * Hide error message
+             */
+            hideError() {
+                this.elements.uploadError.classList.remove('show');
+            }
+        };
+
+        // Initialize application when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
