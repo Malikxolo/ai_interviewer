@@ -448,6 +448,13 @@ async def interview_websocket(websocket: WebSocket, session_id: str):
                                         print(f"Technical Score: {review_data.get('technical_score')}")
                                         print(f"Communication Score: {review_data.get('communication_score')}")
                                         
+                                        # Send interview_complete event to frontend
+                                        await websocket.send_text(json.dumps({
+                                            "type": "interview_complete",
+                                            "data": review_data
+                                        }))
+                                        print(f"Interview complete event sent to frontend for session: {session_id}")
+                                        
                                     except json.JSONDecodeError as e:
                                         print(f"Failed to parse tool call arguments: {e}")
                                     except Exception as e:
