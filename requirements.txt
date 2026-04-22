@@ -1,0 +1,18 @@
+# Interview Reviewer - Python Dependencies
+# Phase 2: Azure WebSocket Proxy
+
+# Web Framework
+fastapi>=0.100.0
+uvicorn[standard]>=0.23.0
+
+# File Upload Handling
+python-multipart>=0.0.6
+
+# PDF Text Extraction
+PyPDF2>=3.0.0
+
+# Environment Variable Loading
+python-dotenv>=1.0.0
+
+# WebSocket Client for Azure Realtime API
+websockets>=12.0
