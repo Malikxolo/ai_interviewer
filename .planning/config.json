@@ -1,0 +1,26 @@
+{
+  "mode": "yolo",
+  "granularity": "standard",
+  "parallelization": true,
+  "commit_docs": true,
+  "model_profile": "balanced",
+  "workflow": {
+    "research": true,
+    "plan_check": true,
+    "verifier": true,
+    "nyquist_validation": true,
+    "auto_advance": false
+  },
+  "project": {
+    "name": "Interview Reviewer",
+    "type": "web_application",
+    "domain": "ai_interview_platform",
+    "init_date": "2025-04-22"
+  },
+  "tech_stack": {
+    "backend": "python_fastapi",
+    "frontend": "vanilla_js",
+    "ai_service": "azure_openai_realtime",
+    "pdf_parsing": "pypdf2"
+  }
+}
