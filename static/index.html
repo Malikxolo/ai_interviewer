@@ -652,22 +652,22 @@
                             echoCancellation: true,
                             noiseSuppression: true,
                             autoGainControl: true,
-                            sampleRate: 16000
+                            sampleRate: 24000
                         } 
                     });
                     console.log('[AudioCapture] Microphone access granted');
 
                     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                     try {
-                        this.audioContext = new AudioContextClass({ sampleRate: 16000 });
+                        this.audioContext = new AudioContextClass({ sampleRate: 24000 });
                     } catch (e) {
-                        console.log('[AudioCapture] 16kHz not supported, using default rate with resampling');
+                        console.log('[AudioCapture] 24kHz not supported, using default rate with resampling');
                         this.audioContext = new AudioContextClass();
                     }
                     
                     console.log(`[AudioCapture] AudioContext created: ${this.audioContext.sampleRate}Hz`);
 
-                    await this.audioContext.audioWorklet.addModule('/static/audio-processor.js');
+                    await this.audioContext.audioWorklet.addModule(`/static/audio-processor.js?v=${Date.now()}`);
                     console.log('[AudioCapture] AudioWorklet module loaded');
 
                     this.workletNode = new AudioWorkletNode(this.audioContext, 'audio-processor');
@@ -692,18 +692,23 @@
 
             handleAudioChunk(chunkData) {
                 this.chunkCount++;
-                this.audioChunks.push({
-                    data: chunkData.data,
-                    timestamp: chunkData.timestamp,
-                    samples: chunkData.samples
-                });
+                
+                // Convert raw buffer to base64
+                const uint8Array = new Uint8Array(chunkData.buffer);
+                let binaryString = '';
+                const chunkSize = 0x8000;
+                for (let i = 0; i < uint8Array.length; i += chunkSize) {
+                    const chunk = uint8Array.subarray(i, i + chunkSize);
+                    binaryString += String.fromCharCode.apply(null, chunk);
+                }
+                const base64Data = btoa(binaryString);
 
                 if (this.chunkCount % 10 === 0) {
-                    console.log(`[AudioCapture] Chunk #${this.chunkCount}: ${chunkData.data.length} bytes`);
+                    console.log(`[AudioCapture] Chunk #${this.chunkCount}: ${base64Data.length} chars`);
                 }
 
                 if (this.chunkHandler) {
-                    this.chunkHandler(chunkData.data, chunkData.timestamp);
+                    this.chunkHandler(base64Data, chunkData.timestamp);
                 }
             }
 
@@ -774,8 +779,8 @@
 
             async initialize() {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                this.audioContext = new AudioContextClass({ sampleRate: 16000 });
-                console.log('[AudioPlayer] Initialized with sample rate: 16000Hz');
+                this.audioContext = new AudioContextClass({ sampleRate: 24000 });
+                console.log('[AudioPlayer] Initialized with sample rate: 24000Hz');
             }
 
             addChunk(base64Data) {
@@ -806,25 +811,40 @@
             async playQueue() {
                 this.isPlaying = true;
                 
-                while (this.queue.length > 0) {
+                while (this.queue.length > 0 && this.isPlaying) {
                     const chunk = this.queue.shift();
                     
                     // Create audio buffer
-                    const buffer = this.audioContext.createBuffer(1, chunk.length, 16000);
+                    const buffer = this.audioContext.createBuffer(1, chunk.length, 24000);
                     buffer.getChannelData(0).set(chunk);
                     
                     // Create buffer source and play
-                    const source = this.audioContext.createBufferSource();
-                    source.buffer = buffer;
-                    source.connect(this.audioContext.destination);
+                    this.currentSource = this.audioContext.createBufferSource();
+                    this.currentSource.buffer = buffer;
+                    this.currentSource.connect(this.audioContext.destination);
                     
                     await new Promise(resolve => {
-                        source.onended = resolve;
-                        source.start();
+                        this.currentSource.onended = resolve;
+                        this.currentSource.start();
                     });
                 }
                 
                 this.isPlaying = false;
+                this.currentSource = null;
+            }
+
+            stopPlayback() {
+                console.log('[AudioPlayer] Stopping playback and clearing queue');
+                this.isPlaying = false;
+                this.queue = [];
+                if (this.currentSource) {
+                    try {
+                        this.currentSource.stop();
+                    } catch (e) {
+                        // Source might have already stopped
+                    }
+                    this.currentSource = null;
+                }
             }
 
             getQueueDuration() {
@@ -949,6 +969,18 @@
 
                     case 'response.done':
                         this.setState('listening');
+                        break;
+                    
+                    case 'input_audio_buffer.speech_started':
+                        console.log('[InterviewApp] User speech started (interruption)');
+                        if (this.audioPlayer) {
+                            this.audioPlayer.stopPlayback();
+                        }
+                        this.setState('listening');
+                        break;
+                    
+                    case 'input_audio_buffer.speech_stopped':
+                        console.log('[InterviewApp] User speech stopped');
                         break;
 
                     case 'interview_complete':

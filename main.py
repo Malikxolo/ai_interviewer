@@ -354,12 +354,16 @@ async def interview_websocket(websocket: WebSocket, session_id: str):
     
     try:
         # Build Azure WebSocket URL
-        # Format: wss://{endpoint}/openai/realtime?api-version=2024-10-01-preview&deployment={deployment}
-        azure_url = (
-            f"{azure_endpoint.replace('https://', 'wss://')}/openai/realtime"
-            f"?api-version=2024-10-01-preview"
-            f"&deployment={azure_deployment}"
-        )
+        # If the endpoint already contains the full path, use it directly
+        if "/openai/realtime" in azure_endpoint:
+            azure_url = azure_endpoint.replace("https://", "wss://")
+        else:
+            # Construct from base endpoint
+            azure_url = (
+                f"{azure_endpoint.replace('https://', 'wss://')}/openai/realtime"
+                f"?api-version=2024-10-01-preview"
+                f"&deployment={azure_deployment}"
+            )
         
         print(f"Connecting to Azure Realtime API: {azure_url}")
         
@@ -388,13 +392,25 @@ async def interview_websocket(websocket: WebSocket, session_id: str):
                     "tools": [tool_schema],
                     "tool_choice": "auto",
                     "voice": "alloy",
+                    "modalities": ["text", "audio"],
                     "input_audio_format": "pcm16",
-                    "output_audio_format": "pcm16"
+                    "output_audio_format": "pcm16",
+                    "turn_detection": {
+                        "type": "server_vad",
+                        "threshold": 0.5,
+                        "prefix_padding_ms": 300,
+                        "silence_duration_ms": 500,
+                        "create_response": True,
+                        "interrupt_response": True
+                    }
                 }
             }
             
             await azure_ws.send(json.dumps(session_update))
             print(f"Session update sent for session: {session_id}")
+            
+            # Note: We now wait for 'session.updated' in the azure_to_browser loop 
+            # before sending response.create to avoid race conditions.
         else:
             print(f"Warning: No resume text found for session: {session_id}")
         
@@ -407,7 +423,7 @@ async def interview_websocket(websocket: WebSocket, session_id: str):
                     message = await websocket.receive_text()
                     
                     # Forward to Azure
-                    if azure_ws and not azure_ws.closed:
+                    if azure_ws and getattr(azure_ws, 'close_code', None) is None:
                         await azure_ws.send(message)
                     else:
                         print(f"Azure WebSocket closed, stopping browser_to_azure for {session_id}")
@@ -423,12 +439,35 @@ async def interview_websocket(websocket: WebSocket, session_id: str):
             try:
                 while True:
                     # Receive message from Azure
-                    if azure_ws and not azure_ws.closed:
+                    if azure_ws and getattr(azure_ws, 'close_code', None) is None:
                         message = await azure_ws.recv()
                         
-                        # Parse message to check for tool calls
+                        # Parse message to check for tool calls or errors
                         try:
                             data = json.loads(message)
+                            
+                            # Log Azure errors
+                            if data.get("type") == "error":
+                                print(f"Azure Error for {session_id}: {json.dumps(data.get('error'))}")
+                            
+                            # Handle session update confirmation
+                            if data.get("type") == "session.updated":
+                                print(f"Session updated successfully for {session_id}. Triggering initial response.")
+                                response_create = {
+                                    "type": "response.create",
+                                    "response": {
+                                        "modalities": ["text", "audio"],
+                                        "voice": "alloy",
+                                        "instructions": "Please start the interview by greeting the candidate and asking the first question based on their resume."
+                                    }
+                                }
+                                await azure_ws.send(json.dumps(response_create))
+                            
+                            # Log VAD events
+                            if data.get("type") == "input_audio_buffer.speech_started":
+                                print(f"VAD: User started speaking in session {session_id}")
+                            elif data.get("type") == "input_audio_buffer.speech_stopped":
+                                print(f"VAD: User stopped speaking in session {session_id}")
                             
                             # Check for tool call completion event
                             if data.get("type") == "response.function_call_arguments.done":
@@ -497,7 +536,7 @@ async def interview_websocket(websocket: WebSocket, session_id: str):
         
     finally:
         # Clean up Azure connection
-        if azure_ws and not azure_ws.closed:
+        if azure_ws and getattr(azure_ws, 'close_code', None) is None:
             await azure_ws.close()
             print(f"Azure connection closed for session: {session_id}")
         
